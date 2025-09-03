@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>عرض البيانات - مكتب أور للخدمات الإلكترونية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Firebase SDK -->
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-analytics.js";
+    import { getFirestore, collection, getDocs, doc, deleteDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAdHZFdLAqP1BHJSyxKX-LpCph4fxF1Iew",
+      authDomain: "smsss-1d83d.firebaseapp.com",
+      projectId: "smsss-1d83d",
+      storageBucket: "smsss-1d83d.firebasestorage.app",
+      messagingSenderId: "476564666812",
+      appId: "1:476564666812:web:5390037b3d596886fd93b9",
+      measurementId: "G-TJMPHRYBYL"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getFirestore(app);
+
+    // جعل الدوال متاحة عالمياً
+    window.firebaseApp = app;
+    window.firebaseDb = db;
+    window.firebaseGetDocs = getDocs;
+    window.firebaseCollection = collection;
+    window.firebaseDeleteDoc = deleteDoc;
+    window.firebaseUpdateDoc = updateDoc;
+    window.firebaseDoc = doc;
+    window.firebaseOnSnapshot = onSnapshot;
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #f0f4f8;
+      margin: 0; padding: 0;
+      color: #2e3a59;
+    }
+    .header {
+      background: #3a5068;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: white;
+      border: 1px solid #d1d9e6;
+      border-radius: 6px;
+      padding: 0 10px;
+      flex: 1;
+      min-width: 250px;
+    }
+    .search-box input {
+      border: none;
+      padding: 10px;
+      width: 100%;
+      font-family: 'Cairo', sans-serif;
+    }
+    .search-box input:focus {
+      outline: none;
+    }
+    .filters {
+      display: flex;
+      gap: 10px;
+    }
+    .filters select {
+      padding: 10px;
+      border: 1px solid #d1d9e6;
+      border-radius: 6px;
+      font-family: 'Cairo', sans-serif;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    .action-buttons button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .print-btn {
+      background: #2e7d32;
+      color: white;
+    }
+    .refresh-btn {
+      background: #1976d2;
+      color: white;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .stat-item {
+      text-align: center;
+      padding: 10px;
+    }
+    .stat-number {
+      font-size: 24px;
+      font-weight: bold;
+      color: #3a5068;
+    }
+    .stat-label {
+      font-size: 14px;
+      color: #5a6b8a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      padding: 12px 15px;
+      text-align: right;
+      border-bottom: 1px solid #e1e8f0;
+    }
+    th {
+      background-color: #f9fafb;
+      color: #3a5068;
+      font-weight: bold;
+    }
+    tr:hover {
+      background-color: #f5f7fa;
+    }
+    .action-btn {
+      background: #3a5068;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      margin-left: 5px;
+    }
+    .action-btn.view {
+      background: #2e7d32;
+    }
+    .action-btn.edit {
+      background: #ed6c02;
+    }
+    .action-btn.delete {
+      background: #d32f2f;
+    }
+    .pagination {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      gap: 5px;
+    }
+    .pagination button {
+      padding: 8px 12px;
+      border: 1px solid #d1d9e6;
+      background: white;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+    }
+    .pagination button.active {
+      background: #3a5068;
+      color: white;
+      border-color: #3a5068;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      width: 600px;
+      max-width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e1e8f0;
+    }
+    .close {
+      font-size: 24px;
+      cursor: pointer;
+    }
+    .detail-row {
+      display: flex;
+      margin-bottom: 15px;
+    }
+    .detail-label {
+      font-weight: bold;
+      width: 140px;
+      color: #3a5068;
+    }
+    .detail-value {
+      flex: 1;
+    }
+    .edit-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #3a5068;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d9e6;
+      border-radius: 6px;
+      font-family: 'Cairo', sans-serif;
+    }
+    .form-group-full {
+      grid-column: 1 / span 2;
+    }
+    .form-buttons {
+      grid-column: 1 / span 2;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .form-buttons button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+    }
+    .cancel-btn {
+      background: #f5f5f5;
+      color: #333;
+    }
+    .save-btn {
+      background: #3a5068;
+      color: white;
+    }
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #5a6b8a;
+    }
+    .loading i {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printSection, #printSection * {
+        visibility: visible;
+      }
+      #printSection {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 20px;
+        font-family: 'Cairo', sans-serif;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+    @media (max-width: 768px) {
+      .controls {
+        flex-direction: column;
+      }
+      .search-box, .filters, .action-buttons {
+        width: 100%;
+      }
+      .edit-form {
+        grid-template-columns: 1fr;
+      }
+      .form-group-full {
+        grid-column: 1;
+      }
+      .form-buttons {
+        grid-column: 1;
+      }
+      th, td {
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+      .stats {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1><i class="fas fa-database"></i> عرض البيانات المدخلة - الفحص الطبي لإجازة السوق</h1>
+  </div>
+
+  <div class="container">
+    <div class="controls">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="ابحث في البيانات...">
+      </div>
+      <div class="filters">
+        <select id="filterProvince">
+          <option value="">جميع المحافظات</option>
+          <option value="بغداد">بغداد</option>
+          <option value="البصرة">البصرة</option>
+          <option value="نينوى">نينوى</option>
+          <option value="أربيل">أربيل</option>
+          <option value="السليمانية">السليمانية</option>
+          <option value="ذي قار">ذي قار</option>
+          <option value="الأنبار">الأنبار</option>
+          <option value="بابل">بابل</option>
+          <option value="كربلاء">كربلاء</option>
+          <option value="النجف">النجف</option>
+          <option value="واسط">واسط</option>
+          <option value="صلاح الدين">صلاح الدين</option>
+          <option value="ميسان">ميسان</option>
+          <option value="ديالى">ديالى</option>
+          <option value="دهوك">دهوك</option>
+          <option value="المثنى">المثنى</option>
+          <option value="القادسية">القادسية</option>
+        </select>
+        <select id="filterPurpose">
+          <option value="">جميع الأغراض</option>
+          <option value="إجازة سياقة">إجازة سياقة</option>
+          <option value="تجديد إجازة السياقة">تجديد إجازة السياقة</option>
+        </select>
+      </div>
+      <div class="action-buttons">
+        <button class="refresh-btn" onclick="loadApplicationsData()">
+          <i class="fas fa-sync-alt"></i> تحديث
+        </button>
+        <button class="print-btn" onclick="printData()">
+          <i class="fas fa-print"></i> طباعة
+        </button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-number" id="totalOrders">0</div>
+        <div class="stat-label">إجمالي الطلبات</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" id="baghdadOrders">0</div>
+        <div class="stat-label">طلبات بغداد</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" id="basraOrders">0</div>
+        <div class="stat-label">طلبات البصرة</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" id="newOrders">0</div>
+        <div class="stat-label">طلبات جديدة</div>
+      </div>
+    </div>
+
+    <div id="loadingData" class="loading">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>جاري تحميل البيانات...</p>
+    </div>
+
+    <table id="dataTable" style="display: none;">
+      <thead>
+        <tr>
+          <th>رقم الطلب</th>
+          <th>الاسم</th>
+          <th>المحافظة</th>
+          <th>رقم الهاتف</th>
+          <th>الغرض</th>
+          <th>التاريخ</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- البيانات سيتم إضافتها ديناميكياً بواسطة JavaScript -->
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button class="active">1</button>
+      <button>2</button>
+      <button>3</button>
+      <button>→</button>
+    </div>
+  </div>
+
+  <!-- Modal for viewing details -->
+  <div id="detailsModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>تفاصيل الطلب</h2>
+        <span class="close" onclick="closeModal()">&times;</span>
+      </div>
+      <div id="modalBody">
+        <!-- التفاصيل سيتم إضافتها ديناميكياً بواسطة JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for editing data -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>تعديل بيانات الطلب</h2>
+        <span class="close" onclick="closeEditModal()">&times;</span>
+      </div>
+      <div id="editFormContainer">
+        <!-- نموذج التعديل سيتم إضافته ديناميكياً بواسطة JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Section (Hidden) -->
+  <div id="printSection" style="display: none;"></div>
+
+  <script>
+    // بيانات التخزين المؤقت للتطبيق
+    let applicationsData = [];
+    let currentEditingId = null;
+    let currentPage = 1;
+    const itemsPerPage = 10;
+
+    // قائمة المحافظات العراقية
+    const iraqiProvinces = [
+      "بغداد", "البصرة", "نينوى", "أربيل", "السليمانية", "ذي قار", 
+      "الأنبار", "بابل", "كربلاء", "النجف", "واسط", "صلاح الدين", 
+      "ميسان", "ديالى", "دهوك", "المثنى", "القادسية"
+    ];
+
+    // عند تحميل الصفحة، جلب البيانات من Firebase
+    document.addEventListener('DOMContentLoaded', async function() {
+      await loadApplicationsData();
+      setupEventListeners();
+    });
+
+    // إعداد مستمعي الأحداث
+    function setupEventListeners() {
+      // البحث والتصفية
+      document.getElementById('searchInput').addEventListener('keyup', filterTable);
+      document.getElementById('filterProvince').addEventListener('change', filterTable);
+      document.getElementById('filterPurpose').addEventListener('change', filterTable);
+    }
+
+    // جلب البيانات من Firebase
+    async function loadApplicationsData() {
+      try {
+        document.getElementById('loadingData').style.display = 'block';
+        document.getElementById('dataTable').style.display = 'none';
+        
+        const querySnapshot = await window.firebaseGetDocs(window.firebaseCollection(window.firebaseDb, "applications"));
+        
+        applicationsData = [];
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          applicationsData.push({
+            id: doc.id,
+            ...data,
+            timestamp: data.timestamp ? data.timestamp.toDate() : new Date()
+          });
+        });
+        
+        // تحديث الإحصائيات
+        updateStatistics();
+        
+        // عرض البيانات في الجدول
+        renderTable();
+        
+        // إخفاء مؤشر التحميل وإظهار الجدول
+        document.getElementById('loadingData').style.display = 'none';
+        document.getElementById('dataTable').style.display = 'table';
+        
+      } catch (error) {
+        console.error("Error getting documents: ", error);
+        document.getElementById('loadingData').innerHTML = `
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>حدث خطأ في تحميل البيانات</p>
+        `;
+      }
+    }
+
+    // تحديث الإحصائيات
+    function updateStatistics() {
+      const totalOrders = applicationsData.length;
+      const baghdadOrders = applicationsData.filter(app => app.province === 'بغداد').length;
+      const basraOrders = applicationsData.filter(app => app.province === 'البصرة').length;
+      
+      // الطلبات الجديدة (في آخر 7 أيام)
+      const oneWeekAgo = new Date();
+      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+      const newOrders = applicationsData.filter(app => app.timestamp > oneWeekAgo).length;
+      
+      document.getElementById('totalOrders').textContent = totalOrders;
+      document.getElementById('baghdadOrders').textContent = baghdadOrders;
+      document.getElementById('basraOrders').textContent = basraOrders;
+      document.getElementById('newOrders').textContent = newOrders;
+    }
+
+    // عرض البيانات في الجدول
+    function renderTable() {
+      const tableBody = document.getElementById('tableBody');
+      tableBody.innerHTML = '';
+      
+      applicationsData.forEach((app, index) => {
+        const fullName = `${app.firstName} ${app.secondName} ${app.thirdName}`;
+        const formattedDate = app.timestamp.toLocaleDateString('ar-IQ');
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${fullName}</td>
+          <td>${app.province || 'غير محدد'}</td>
+          <td>${app.phone || 'غير محدد'}</td>
+          <td>${app.purpose || 'غير محدد'}</td>
+          <td>${formattedDate}</td>
+          <td>
+            <button class="action-btn view" onclick="viewDetails('${app.id}')"><i class="fas fa-eye"></i></button>
+            <button class="action-btn edit" onclick="editApplication('${app.id}')"><i class="fas fa-edit"></i></button>
+            <button class="action-btn delete" onclick="deleteApplication('${app.id}')"><i class="fas fa-trash"></i></button>
+          </td>
+        `;
+        
+        tableBody.appendChild(row);
+      });
+    }
+
+    // وظيفة لعرض التفاصيل
+    async function viewDetails(appId) {
+      const application = applicationsData.find(app => app.id === appId);
+      
+      if (application) {
+        const fullName = `${application.firstName} ${application.secondName} ${application.thirdName}`;
+        const formattedDate = application.timestamp.toLocaleDateString('ar-IQ');
+        const formattedTime = application.timestamp.toLocaleTimeString('ar-IQ');
+        
+        document.getElementById('modalBody').innerHTML = `
+          <div class="detail-row">
+            <div class="detail-label">رقم الطلب:</div>
+            <div class="detail-value">${application.id}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">الاسم الكامل:</div>
+            <div class="detail-value">${fullName}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">المحافظة:</div>
+            <div class="detail-value">${application.province || 'غير محدد'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">موعد الفحص:</div>
+            <div class="detail-value">${application.appointmentTime || 'غير محدد'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">تاريخ المراجعة:</div>
+            <div class="detail-value">${application.appointmentDate || 'غير محدد'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">الجنس:</div>
+            <div class="detail-value">${application.gender || 'غير محدد'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">رقم الهاتف:</div>
+            <div class="detail-value">${application.phone || 'غير محدد'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">الغرض من الفحص:</div>
+            <div class="detail-value">${application.purpose || 'غير محدد'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">رقم البطاقة الموحدة:</div>
+            <div class="detail-value">${application.unifiedNumber || 'غير محدد'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">العمر:</div>
+            <div class="detail-value">${application.age || 'غير محدد'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">الحالة الاجتماعية:</div>
+            <div class="detail-value">${application.maritalStatus || 'غير محدد'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">التحصيل الدراسي:</div>
+            <div class="detail-value">${application.education || 'غير محدد'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">المهنة:</div>
+            <div class="detail-value">${application.occupation || 'غير محدد'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">تاريخ التقديم:</div>
+            <div class="detail-value">${formattedDate} ${formattedTime}</div>
+          </div>
+        `;
+        
+        document.getElementById('detailsModal').style.display = 'flex';
+      }
+    }
+
+    // وظيفة لتعديل البيانات
+    async function editApplication(appId) {
+      const application = applicationsData.find(app => app.id === appId);
+      
+      if (application) {
+        currentEditingId = appId;
+        
+        // إنشاء قائمة المحافظات كخيارات
+        const provinceOptions = iraqiProvinces.map(province => 
+          `<option value="${province}" ${application.province === province ? 'selected' : ''}>${province}</option>`
+        ).join('');
+        
+        document.getElementById('editFormContainer').innerHTML = `
+          <form id="editForm" class="edit-form">
+            <div class="form-group">
+              <label for="editFirstName">الاسم الأول</label>
+              <input type="text" id="editFirstName" value="${application.firstName || ''}" required>
+            </div>
+            <div class="form-group">
+              <label for="editSecondName">الاسم الثاني</label>
+              <input type="text" id="editSecondName" value="${application.secondName || ''}" required>
+            </div>
+            <div class="form-group">
+              <label for="editThirdName">الاسم الثالث</label>
+              <input type="text" id="editThirdName" value="${application.thirdName || ''}" required>
+            </div>
+            <div class="form-group">
+              <label for="editProvince">المحافظة</label>
+              <select id="editProvince" required>
+                <option value="">اختر المحافظة</option>
+                ${provinceOptions}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editPhone">رقم الهاتف</label>
+              <input type="tel" id="editPhone" value="${application.phone || ''}" required>
+            </div>
+            <div class="form-group">
+              <label for="editAge">العمر</label>
+              <input type="number" id="editAge" value="${application.age || ''}" min="18" max="100" required>
+            </div>
+            <div class="form-group">
+              <label for="editGender">الجنس</label>
+              <select id="editGender" required>
+                <option value="">اختر الجنس</option>
+                <option value="ذكر" ${application.gender === 'ذكر' ? 'selected' : ''}>ذكر</option>
+                <option value="أنثى" ${application.gender === 'أنثى' ? 'selected' : ''}>أنثى</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editPurpose">الغرض من الفحص</label>
+              <select id="editPurpose" required>
+                <option value="">اختر الغرض</option>
+                <option value="إجازة سياقة" ${application.purpose === 'إجازة سياقة' ? 'selected' : ''}>إجازة سياقة</option>
+                <option value="تجديد إجازة السياقة" ${application.purpose === 'تجديد إجازة السياقة' ? 'selected' : ''}>تجديد إجازة السياقة</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editUnifiedNumber">رقم البطاقة الموحدة</label>
+              <input type="text" id="editUnifiedNumber" value="${application.unifiedNumber || ''}" required>
+            </div>
+            <div class="form-group">
+              <label for="editMaritalStatus">الحالة الاجتماعية</label>
+              <select id="editMaritalStatus" required>
+                <option value="">اختر الحالة</option>
+                <option value="أعزب" ${application.maritalStatus === 'أعزب' ? 'selected' : ''}>أعزب</option>
+                <option value="متزوج" ${application.maritalStatus === 'متزوج' ? 'selected' : ''}>متزوج</option>
+                <option value="أرمل" ${application.maritalStatus === 'أرمل' ? 'selected' : ''}>أرمل</option>
+                <option value="مطلق" ${application.maritalStatus === 'مطلق' ? 'selected' : ''}>مطلق</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editEducation">التحصيل الدراسي</label>
+              <select id="editEducation" required>
+                <option value="">اختر التحصيل الدراسي</option>
+                <option value="غير متعلم" ${application.education === 'غير متعلم' ? 'selected' : ''}>غير متعلم</option>
+                <option value="ابتدائية" ${application.education === 'ابتدائية' ? 'selected' : ''}>ابتدائية</option>
+                <option value="متوسطة" ${application.education === 'متوسطة' ? 'selected' : ''}>متوسطة</option>
+                <option value="إعدادية" ${application.education === 'إعدادية' ? 'selected' : ''}>إعدادية</option>
+                <option value="دبلوم" ${application.education === 'دبلوم' ? 'selected' : ''}>دبلوم</option>
+                <option value="بكالوريوس" ${application.education === 'بكالوريوس' ? 'selected' : ''}>بكالوريوس</option>
+                <option value="ماجستير" ${application.education === 'ماجستير' ? 'selected' : ''}>ماجستير</option>
+                <option value="دكتوراه" ${application.education === 'دكتوراه' ? 'selected' : ''}>دكتوراه</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editOccupation">المهنة</label>
+              <select id="editOccupation" required>
+                <option value="">اختر المهنة</option>
+                <option value="متقاعد" ${application.occupation === 'متقاعد' ? 'selected' : ''}>متقاعد</option>
+                <option value="موظف" ${application.occupation === 'موظف' ? 'selected' : ''}>موظف</option>
+                <option value="طالب" ${application.occupation === 'طالب' ? 'selected' : ''}>طالب</option>
+                <option value="كاسب" ${application.occupation === 'كاسب' ? 'selected' : ''}>كاسب</option>
+              </select>
+            </div>
+            <div class="form-group form-group-full">
+              <label for="editAppointmentDate">موعد تاريخ المراجعة</label>
+              <input type="date" id="editAppointmentDate" value="${application.appointmentDate || ''}" required>
+            </div>
+            <div class="form-group">
+              <label for="editAppointmentTime">موعد الفحص</label>
+              <select id="editAppointmentTime" required>
+                <option value="">اختر الموعد</option>
+                <option value="صباحي" ${application.appointmentTime === 'صباحي' ? 'selected' : ''}>صباحي</option>
+                <option value="مسائي" ${application.appointmentTime === 'مسائي' ? 'selected' : ''}>مسائي</option>
+              </select>
+            </div>
+            <div class="form-buttons">
+              <button type="button" class="cancel-btn" onclick="closeEditModal()">إلغاء</button>
+              <button type="submit" class="save-btn">حفظ التعديلات</button>
+            </div>
+          </form>
+        `;
+        
+        // إضافة مستمع حدث للنموذج
+        document.getElementById('editForm').addEventListener('submit', async function(e) {
+          e.preventDefault();
+          await saveEditedApplication();
+        });
+        
+        document.getElementById('editModal').style.display = 'flex';
+      }
+    }
+
+    // حفظ البيانات المعدلة
+    async function saveEditedApplication() {
+      try {
+        const updatedData = {
+          firstName: document.getElementById('editFirstName').value,
+          secondName: document.getElementById('editSecondName').value,
+          thirdName: document.getElementById('editThirdName').value,
+          province: document.getElementById('editProvince').value,
+          phone: document.getElementById('editPhone').value,
+          age: document.getElementById('editAge').value,
+          gender: document.getElementById('editGender').value,
+          purpose: document.getElementById('editPurpose').value,
+          unifiedNumber: document.getElementById('editUnifiedNumber').value,
+          maritalStatus: document.getElementById('editMaritalStatus').value,
+          education: document.getElementById('editEducation').value,
+          occupation: document.getElementById('editOccupation').value,
+          appointmentDate: document.getElementById('editAppointmentDate').value,
+          appointmentTime: document.getElementById('editAppointmentTime').value,
+          lastUpdated: new Date()
+        };
+        
+        await window.firebaseUpdateDoc(
+          window.firebaseDoc(window.firebaseDb, "applications", currentEditingId),
+          updatedData
+        );
+        
+        alert('تم تحديث البيانات بنجاح');
+        closeEditModal();
+        await loadApplicationsData(); // إعادة تحميل البيانات
+      } catch (error) {
+        console.error("Error updating document: ", error);
+        alert('حدث خطأ أثناء تحديث البيانات');
+      }
+    }
+
+    // وظيفة لإغلاق نافذة التعديل
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+      currentEditingId = null;
+    }
+
+    // وظيفة لإغلاق نافذة التفاصيل
+    function closeModal() {
+      document.getElementById('detailsModal').style.display = 'none';
+    }
+
+    // إغلاق النوافذ المنبثقة عند النقر خارجها
+    window.onclick = function(event) {
+      const detailsModal = document.getElementById('detailsModal');
+      const editModal = document.getElementById('editModal');
+      
+      if (event.target == detailsModal) {
+        closeModal();
+      }
+      if (event.target == editModal) {
+        closeEditModal();
+      }
+    }
+
+    // البحث والتصفية
+    function filterTable() {
+      const searchText = document.getElementById('searchInput').value.toLowerCase();
+      const provinceFilter = document.getElementById('filterProvince').value;
+      const purposeFilter = document.getElementById('filterPurpose').value;
+      
+      const rows = document.querySelectorAll('#tableBody tr');
+      
+      rows.forEach(row => {
+        const name = row.cells[1].textContent.toLowerCase();
+        const province = row.cells[2].textContent;
+        const purpose = row.cells[4].textContent;
+        
+        const nameMatch = name.includes(searchText);
+        const provinceMatch = provinceFilter === '' || province === provinceFilter;
+        const purposeMatch = purposeFilter === '' || purpose === purposeFilter;
+        
+        if (nameMatch && provinceMatch && purposeMatch) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    // حذف طلب
+    async function deleteApplication(appId) {
+      if (confirm('هل أنت متأكد من أنك تريد حذف هذا الطلب؟')) {
+        try {
+          await window.firebaseDeleteDoc(window.firebaseDoc(window.firebaseDb, "applications", appId));
+          alert('تم حذف الطلب بنجاح');
+          await loadApplicationsData(); // إعادة تحميل البيانات
+        } catch (error) {
+          console.error("Error deleting document: ", error);
+          alert('حدث خطأ أثناء حذف الطلب');
+        }
+      }
+    }
+
+    // طباعة البيانات
+    function printData() {
+      const printContent = document.getElementById('printSection');
+      printContent.innerHTML = `
+        <div style="text-align: center; margin-bottom: 20px;">
+          <h2>مكتب أور للخدمات الإلكترونية</h2>
+          <h3>تقارير طلبات الفحص الطبي لإجازة السوق</h3>
+          <p>تاريخ الطباعة: ${new Date().toLocaleDateString('ar-IQ')}</p>
+        </div>
+        <table border="1" style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+          <thead>
+            <tr>
+              <th>رقم</th>
+              <th>الاسم</th>
+              <th>المحافظة</th>
+              <th>رقم الهاتف</th>
+              <th>الغرض</th>
+              <th>التاريخ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${applicationsData.map((app, index) => `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${app.firstName} ${app.secondName} ${app.thirdName}</td>
+                <td>${app.province || 'غير محدد'}</td>
+                <td>${app.phone || 'غير محدد'}</td>
+                <td>${app.purpose || 'غير محدد'}</td>
+                <td>${app.timestamp.toLocaleDateString('ar-IQ')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div style="margin-top: 30px; text-align: left; font-size: 14px;">
+          <p>إجمالي الطلبات: ${applicationsData.length}</p>
+          <p>طلبات بغداد: ${applicationsData.filter(app => app.province === 'بغداد').length}</p>
+          <p>طلبات البصرة: ${applicationsData.filter(app => app.province === 'البصرة').length}</p>
+        </div>
+      `;
+      
+      window.print();
+    }
+  </script>
+</body>
+</html>
